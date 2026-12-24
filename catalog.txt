@@ -1,1 +1,1 @@
-star_run.zdg|Star Run|GAME|Space dodge arcade| https://github.com/fedyaggg89-debug/zdg-store/blob/main/star_run.zdg
+star_run.zdg|Star Run|GAME|Space dodge arcade| https://github.com/fedyaggg89-debug/zdg-store/raw/main/star_run.zdg
