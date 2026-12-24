@@ -1,0 +1,102 @@
+# STAR RUN v1.0 for ZDGOS VM (.zdg)
+# Управление: тап по экрану = тяга вверх
+
+LABEL restart
+SET py 130
+SET vy 0
+SET wx 230
+SET gap 95
+SET score 0
+SET tmp 0
+
+LABEL game_loop
+# Отрисовка кадра (фон + верхний/нижний метеорит + корабль + HUD)
+BG 8 12 22
+
+# Верхний блок препятствия (от Y=0 до gap)
+RECT wx 0 24 gap 220 55 55
+
+# Нижний блок препятствия (от gap+85 до Y=290)
+SET bot_y gap
+ADD bot_y 85
+SET bot_h 290
+SUB bot_h bot_y
+RECT wx bot_y 24 bot_h 220 55 55
+
+# Корабль игрока (зелёный корпус + жёлтое сопло)
+RECT 35 py 18 14 0 235 90
+RECT 30 py 5 10 255 200 0
+
+# Интерфейс и счёт
+COLOR 0 235 90
+TEXT 10 8 STAR RUN
+COLOR 255 255 255
+TEXT 155 8 SCORE:
+TEXT 212 8 score
+
+FRAME
+
+# Управление: если палец касается экрана (Y < 290), летим вверх
+IF_TOUCH 0 0 240 290 GOTO thrust
+ADD vy 1
+GOTO apply_phys
+
+LABEL thrust
+SET vy -4
+
+LABEL apply_phys
+# Ограничиваем скорость падения
+IF vy > 5 GOTO clamp_vy
+GOTO move_all
+
+LABEL clamp_vy
+SET vy 5
+
+LABEL move_all
+ADD py vy
+SUB wx 5
+
+# Проверка выхода препятствия за левый край -> новое препятствие + очко
+IF wx < -24 GOTO next_wall
+GOTO check_bounds
+
+LABEL next_wall
+SET wx 235
+ADD score 1
+RND gap 35 165
+GOTO check_bounds
+
+# Проверка вылета за верхнюю или нижнюю границу экрана
+LABEL check_bounds
+IF py < 26 GOTO game_over
+IF py > 276 GOTO game_over
+
+# Проверка столкновения по X с препятствием (корабль X: 35..53, стена X: wx..wx+24)
+SET wx_end wx
+ADD wx_end 24
+IF wx_end < 35 GOTO game_loop
+IF wx > 53 GOTO game_loop
+
+# Мы в зоне стены по X — проверяем попадание в проём (py >= gap И py+14 <= bot_y)
+IF py < gap GOTO game_over
+SET py_bot py
+ADD py_bot 14
+IF py_bot > bot_y GOTO game_over
+
+GOTO game_loop
+
+# Экран проигрыша
+LABEL game_over
+BG 35 8 12
+COLOR 255 60 60
+TEXT 65 95 GAME OVER
+COLOR 255 255 255
+TEXT 65 130 FINAL SCORE:
+COLOR 255 220 0
+TEXT 175 130 score
+RECT 55 175 130 38 0 210 80
+COLOR 0 0 0
+TEXT 82 186 RESTART
+FRAME
+IF_TOUCH 55 175 185 213 GOTO restart
+GOTO game_over
